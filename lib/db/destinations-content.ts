@@ -1,0 +1,335 @@
+import type { NewDestination, XhsLink } from "./schema";
+
+/**
+ * 目的地内容维护约定：
+ * - tags 必须使用 AVAILABLE_TAGS 中的值
+ * - xhsLinks 使用小红书搜索链接，手工 curated，定期复核
+ * - coverImage 由 db:covers 从 Wikimedia 解析，或留空由前端按需加载
+ * - 坐标可通过高德地图拾取坐标获取
+ */
+export type DestinationContent = {
+  name: string;
+  region: string;
+  description: string;
+  lat: number;
+  lng: number;
+  driveMinutes: number;
+  distanceKm: number;
+  tags: string[];
+  budgetLevel: number;
+  rainFriendly: boolean;
+  bestMonths: number[];
+  xhsLinks: XhsLink[];
+  coverImage: string | null;
+};
+
+function xhs(keyword: string, title?: string, summary?: string): XhsLink {
+  return {
+    title: title ?? keyword,
+    url: `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(keyword)}`,
+    summary,
+  };
+}
+
+export const DESTINATION_CONTENT: DestinationContent[] = [
+  {
+    name: "朱家角古镇",
+    region: "上海·青浦",
+    description: "江南水乡古镇，桥多水多，适合半日或一日漫步与品尝扎肉、粽子等地道小吃。",
+    lat: 31.1082, lng: 121.053, driveMinutes: 50, distanceKm: 48,
+    tags: ["古镇","美食","文化"], budgetLevel: 1, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "朱家角一日游攻略", url: "https://www.xiaohongshu.com/search_result?keyword=朱家角一日游", summary: "古镇漫步与美食推荐" }, { title: "朱家角周末自驾", url: "https://www.xiaohongshu.com/search_result?keyword=朱家角自驾", summary: "停车与路线 tips" }],
+    coverImage: null,
+  },
+  {
+    name: "淀山湖",
+    region: "上海·青浦",
+    description: "上海最大的淡水湖，环湖绿道适合骑行、露营与亲子野餐。",
+    lat: 31.1234, lng: 120.9876, driveMinutes: 60, distanceKm: 55,
+    tags: ["自然","亲子","风景"], budgetLevel: 1, rainFriendly: false,
+    bestMonths: [4,5,6,9,10],
+    xhsLinks: [{ title: "淀山湖露营攻略", url: "https://www.xiaohongshu.com/search_result?keyword=淀山湖露营", summary: "露营点与日落机位" }, { title: "淀山湖骑行", url: "https://www.xiaohongshu.com/search_result?keyword=淀山湖骑行", summary: "环湖路线推荐" }],
+    coverImage: null,
+  },
+  {
+    name: "太湖东山",
+    region: "江苏·苏州",
+    description: "太湖中的半岛，碧螺春产地，可品湖鲜、逛雕花楼，秋季有枇杷与杨梅。",
+    lat: 31.2, lng: 120.4, driveMinutes: 90, distanceKm: 95,
+    tags: ["自然","美食","风景"], budgetLevel: 2, rainFriendly: false,
+    bestMonths: [3,4,5,10,11],
+    xhsLinks: [{ title: "东山岛自驾攻略", url: "https://www.xiaohongshu.com/search_result?keyword=太湖东山自驾", summary: "环岛与湖鲜推荐" }],
+    coverImage: null,
+  },
+  {
+    name: "莫干山",
+    region: "浙江·湖州",
+    description: "竹海与民宿云集的避暑胜地，适合情侣或朋友小住，徒步吸氧。",
+    lat: 30.5556, lng: 119.8978, driveMinutes: 150, distanceKm: 180,
+    tags: ["自然","民宿","风景"], budgetLevel: 3, rainFriendly: true,
+    bestMonths: [4,5,6,7,8,9,10],
+    xhsLinks: [{ title: "莫干山民宿推荐", url: "https://www.xiaohongshu.com/search_result?keyword=莫干山民宿", summary: "网红民宿合集" }, { title: "莫干山自驾两日游", url: "https://www.xiaohongshu.com/search_result?keyword=莫干山自驾", summary: "路线与打卡点" }],
+    coverImage: null,
+  },
+  {
+    name: "安吉竹海",
+    region: "浙江·湖州",
+    description: "《卧虎藏龙》取景地，竹海绵延，可体验漂流、亲子乐园与白茶。",
+    lat: 30.6312, lng: 119.6802, driveMinutes: 180, distanceKm: 220,
+    tags: ["自然","亲子","风景"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [4,5,6,7,8,9,10],
+    xhsLinks: [{ title: "安吉竹海攻略", url: "https://www.xiaohongshu.com/search_result?keyword=安吉竹海", summary: "景区与漂流" }, { title: "安吉亲子游", url: "https://www.xiaohongshu.com/search_result?keyword=安吉亲子", summary: "带娃玩法" }],
+    coverImage: null,
+  },
+  {
+    name: "千岛湖",
+    region: "浙江·杭州",
+    description: "上海自驾约4–4.5小时可达，以环湖自驾、中心湖区游船登岛和有机鱼头为核心的2日1夜周末度假地，湖光山色适合放空慢游。",
+    lat: 29.603611, lng: 119.057928, driveMinutes: 225, distanceKm: 346,
+    tags: ["自然","风景","美食","自然风光","露营"], budgetLevel: 3, rainFriendly: false,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "千岛湖自驾攻略", url: "https://www.xiaohongshu.com/search_result?keyword=千岛湖自驾", summary: "环湖路线" }, { title: "千岛湖鱼头", url: "https://www.xiaohongshu.com/search_result?keyword=千岛湖美食", summary: "必吃湖鲜" }, { title: "千岛湖自驾", url: "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%83%E5%B2%9B%E6%B9%96%E8%87%AA%E9%A9%BE", summary: "千岛湖自驾路线与环湖玩法综合笔记" }, { title: "千岛湖游船", url: "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%83%E5%B2%9B%E6%B9%96%E6%B8%B8%E8%88%B9", summary: "中心湖区游船线路与登岛攻略" }, { title: "千岛湖鱼头", url: "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%83%E5%B2%9B%E6%B9%96%E9%B1%BC%E5%A4%B4", summary: "千岛湖鱼头与有机鱼宴美食笔记" }, { title: "千岛湖骑行", url: "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%83%E5%B2%9B%E6%B9%96%E9%AA%91%E8%A1%8C", summary: "环湖绿道骑行路线与租车攻略" }],
+    coverImage: null,
+  },
+  {
+    name: "同里古镇",
+    region: "江苏·苏州",
+    description: "退思园所在的水乡古镇，比周庄更安静，适合慢游与摄影。",
+    lat: 31.1574, lng: 120.7204, driveMinutes: 90, distanceKm: 85,
+    tags: ["古镇","文化","风景"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "同里古镇攻略", url: "https://www.xiaohongshu.com/search_result?keyword=同里古镇", summary: "一日慢游路线" }],
+    coverImage: null,
+  },
+  {
+    name: "周庄古镇",
+    region: "江苏·苏州",
+    description: "中国第一水乡，双桥、沈厅、万三蹄，夜景与水乡风情闻名。",
+    lat: 31.1197, lng: 120.8447, driveMinutes: 70, distanceKm: 65,
+    tags: ["古镇","美食","文化"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "周庄一日游", url: "https://www.xiaohongshu.com/search_result?keyword=周庄一日游", summary: "经典路线" }, { title: "周庄万三蹄", url: "https://www.xiaohongshu.com/search_result?keyword=周庄美食", summary: "必吃清单" }],
+    coverImage: null,
+  },
+  {
+    name: "象山石浦",
+    region: "浙江·宁波",
+    description: "东海渔港古城，海鲜大排档、中国海影城，适合吃货与朋友结伴。",
+    lat: 29.2058, lng: 121.945, driveMinutes: 240, distanceKm: 350,
+    tags: ["海鲜","美食","古镇"], budgetLevel: 2, rainFriendly: false,
+    bestMonths: [5,6,7,8,9,10],
+    xhsLinks: [{ title: "石浦海鲜攻略", url: "https://www.xiaohongshu.com/search_result?keyword=石浦海鲜", summary: "渔港美食" }, { title: "象山自驾", url: "https://www.xiaohongshu.com/search_result?keyword=象山自驾", summary: "海岸线玩法" }],
+    coverImage: null,
+  },
+  {
+    name: "崇明岛",
+    region: "上海·崇明",
+    description: "长江入海口生态岛，东平森林公园、西沙湿地，适合亲子与自然爱好者。",
+    lat: 31.6229, lng: 121.3975, driveMinutes: 90, distanceKm: 80,
+    tags: ["自然","亲子","风景"], budgetLevel: 1, rainFriendly: false,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "崇明岛一日游", url: "https://www.xiaohongshu.com/search_result?keyword=崇明岛一日游", summary: "森林公园与湿地" }, { title: "崇明自驾", url: "https://www.xiaohongshu.com/search_result?keyword=崇明自驾", summary: "过江与路线" }],
+    coverImage: null,
+  },
+  {
+    name: "枫泾古镇",
+    region: "上海·金山",
+    description: "吴越交界处的千年古镇，丁蹄、方糕、黄酒，上海出发最近的水乡之一。",
+    lat: 30.895, lng: 121.016, driveMinutes: 60, distanceKm: 70,
+    tags: ["古镇","美食","文化"], budgetLevel: 1, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "枫泾古镇美食", url: "https://www.xiaohongshu.com/search_result?keyword=枫泾古镇", summary: "丁蹄与方糕" }],
+    coverImage: null,
+  },
+  {
+    name: "南北湖",
+    region: "浙江·嘉兴",
+    description: "山、海、湖一体的稀缺景观，可登山观海又游湖，人少景美。",
+    lat: 30.3167, lng: 120.8833, driveMinutes: 120, distanceKm: 110,
+    tags: ["自然","风景","文化"], budgetLevel: 2, rainFriendly: false,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "南北湖攻略", url: "https://www.xiaohongshu.com/search_result?keyword=南北湖", summary: "山湖海一体" }],
+    coverImage: null,
+  },
+  {
+    name: "天台山",
+    region: "浙江·台州",
+    description: "佛教天台宗发源地，国清寺、石梁飞瀑，适合文化与自然兼爱的旅人。",
+    lat: 29.1479, lng: 121.0275, driveMinutes: 210, distanceKm: 280,
+    tags: ["自然","文化","风景"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "天台山自驾", url: "https://www.xiaohongshu.com/search_result?keyword=天台山自驾", summary: "国清寺与飞瀑" }],
+    coverImage: null,
+  },
+  {
+    name: "太湖西山",
+    region: "江苏·苏州",
+    description: "太湖中的最大岛屿，缥缈峰、明月湾古村，适合品湖鲜与看日落。",
+    lat: 31.095, lng: 120.35, driveMinutes: 100, distanceKm: 105,
+    tags: ["自然","美食","风景"], budgetLevel: 2, rainFriendly: false,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "西山岛攻略", url: "https://www.xiaohongshu.com/search_result?keyword=太湖西山", summary: "环岛与古村" }],
+    coverImage: null,
+  },
+  {
+    name: "绍兴古城",
+    region: "浙江·绍兴",
+    description: "鲁迅故里、沈园、乌篷船，黄酒与江南文化体验，适合文化美食之旅。",
+    lat: 30.0303, lng: 120.5802, driveMinutes: 150, distanceKm: 190,
+    tags: ["文化","美食","古镇"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "绍兴一日游", url: "https://www.xiaohongshu.com/search_result?keyword=绍兴一日游", summary: "古城文化线" }, { title: "绍兴美食", url: "https://www.xiaohongshu.com/search_result?keyword=绍兴美食", summary: "黄酒与糟货" }],
+    coverImage: null,
+  },
+  {
+    name: "临安天目山",
+    region: "浙江·杭州",
+    description: "大树王国，夏季避暑徒步，山脚下的笋干和农家菜值得一试。",
+    lat: 30.35, lng: 119.44, driveMinutes: 180, distanceKm: 220,
+    tags: ["徒步","自然风光","美食"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "天目山自驾", url: "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A9%E7%9B%AE%E5%B1%B1%E8%87%AA%E9%A9%BE" }, { title: "临安美食", url: "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%B4%E5%AE%89%E7%BE%8E%E9%A3%9F" }],
+    coverImage: null,
+  },
+  {
+    name: "南洣古镇",
+    region: "浙江·湖州",
+    description: "中西合壁的江南古镇，小莲庄、张石铭旧宅，比乌镇更清静。",
+    lat: 30.878, lng: 120.43, driveMinutes: 120, distanceKm: 130,
+    tags: ["古镇漫步","人文历史","自然风光"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "南洣古镇", url: "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%97%E6%B5%94%E5%8F%A4%E9%95%87" }, { title: "南洣一日游", url: "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%97%E6%B5%94%E4%B8%80%E6%97%A5%E6%B8%B8" }],
+    coverImage: null,
+  },
+  {
+    name: "乌镇",
+    region: "浙江·嘉兴",
+    description: "互联网大会永久会址，东栅西栅夜景迷人，适合周末两日慢游。",
+    lat: 30.745, lng: 120.49, driveMinutes: 90, distanceKm: 100,
+    tags: ["古镇漫步","人文历史","自然风光"], budgetLevel: 3, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "乌镇攻略", url: "https://www.xiaohongshu.com/search_result?keyword=%E4%B9%8C%E9%95%87%E6%94%BB%E7%95%A5" }, { title: "乌镇西栅夜景", url: "https://www.xiaohongshu.com/search_result?keyword=%E4%B9%8C%E9%95%87%E8%A5%BF%E6%A0%85%E5%A4%9C%E6%99%AF" }],
+    coverImage: null,
+  },
+  {
+    name: "常熟沙家洲",
+    region: "江苏·苏州",
+    description: "芦苬荡湿地红色旅游区，春夏芦苬青青，适合亲子与怀旧主题游。",
+    lat: 31.55, lng: 120.78, driveMinutes: 100, distanceKm: 95,
+    tags: ["自然风光","亲子游乐","人文历史"], budgetLevel: 2, rainFriendly: false,
+    bestMonths: [4,5,6,9,10],
+    xhsLinks: [{ title: "沙家洲攻略", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%B2%99%E5%AE%B6%E6%B7%9D%E6%94%BB%E7%95%A5" }],
+    coverImage: null,
+  },
+  {
+    name: "无锡拗花湾",
+    region: "江苏·无锡",
+    description: "灵山脚下的禅意小镇，夜景灯光秀出色，适合情侣与摄影爱好者。",
+    lat: 31.42, lng: 120.12, driveMinutes: 120, distanceKm: 140,
+    tags: ["人文历史","自然风光"], budgetLevel: 3, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "拗花湾攻略", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%8D%8F%E8%8A%B1%E6%B9%BE%E6%94%BB%E7%95%A5" }, { title: "拗花湾夜景", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%8D%8F%E8%8A%B1%E6%B9%BE%E5%A4%9C%E6%99%AF" }],
+    coverImage: null,
+  },
+  {
+    name: "桐庐芦茫村",
+    region: "浙江·杭州",
+    description: "富春江畔古村落，慢生活体验，可搭配瑶琳仙境或垂云通天河。",
+    lat: 29.85, lng: 119.55, driveMinutes: 180, distanceKm: 250,
+    tags: ["自然风光","古镇漫步"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "桐庐自驾", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%A1%90%E5%BA%90%E8%87%AA%E9%A9%BE" }, { title: "芦茫村", url: "https://www.xiaohongshu.com/search_result?keyword=%E8%8A%A6%E7%89%B9%E6%9D%91" }],
+    coverImage: null,
+  },
+  {
+    name: "武义温泉",
+    region: "浙江·金华",
+    description: "华东知名温泉目的地，秋冬泡汤首选，可搭配郭洞古村。",
+    lat: 28.9, lng: 119.82, driveMinutes: 240, distanceKm: 320,
+    tags: ["人文历史","自然风光"], budgetLevel: 3, rainFriendly: true,
+    bestMonths: [10,11,12,1,2,3],
+    xhsLinks: [{ title: "武义温泉", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%AD%A6%E4%B9%89%E6%B8%A9%E6%B3%89" }, { title: "武义自驾", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%AD%A6%E4%B9%89%E8%87%AA%E9%A9%BE" }],
+    coverImage: null,
+  },
+  {
+    name: "宁波东钱湖",
+    region: "浙江·宁波",
+    description: "浙江最大淡水湖，韩岭老街、陶公岛，环湖骑行与露营热门。",
+    lat: 29.78, lng: 121.63, driveMinutes: 150, distanceKm: 200,
+    tags: ["露营","自然风光","美食"], budgetLevel: 2, rainFriendly: false,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "东钱湖攻略", url: "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E9%92%B1%E6%B9%96%E6%94%BB%E7%95%A5" }, { title: "东钱湖骑行", url: "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E9%92%B1%E6%B9%96%E9%AA%91%E8%A1%8C" }],
+    coverImage: null,
+  },
+  {
+    name: "扬州瘦西湖",
+    region: "江苏·扬州",
+    description: "烟花三月下扬州，园林与早茶文化，适合文化美食周末游。",
+    lat: 32.41, lng: 119.42, driveMinutes: 210, distanceKm: 280,
+    tags: ["人文历史","自然风光","美食"], budgetLevel: 2, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "扬州一日游", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%89%AC%E5%B7%9E%E4%B8%80%E6%97%A5%E6%B8%B8" }, { title: "瘦西湖攻略", url: "https://www.xiaohongshu.com/search_result?keyword=%E7%98%A6%E8%A5%BF%E6%B9%96%E6%94%BB%E7%95%A5" }],
+    coverImage: null,
+  },
+  {
+    name: "昆山锦溪",
+    region: "江苏·苏州",
+    description: "江南水乡博物馆之乡，比周庄人少，古莲桥拍照出片。",
+    lat: 31.18, lng: 120.9, driveMinutes: 75, distanceKm: 70,
+    tags: ["古镇漫步","人文历史","自然风光"], budgetLevel: 1, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "锦溪古镇", url: "https://www.xiaohongshu.com/search_result?keyword=%E9%94%A6%E6%BA%AA%E5%8F%A4%E9%95%87" }],
+    coverImage: null,
+  },
+  {
+    name: "德清下诸湖",
+    region: "浙江·湖州",
+    description: "江南湿地公园，芦苬荡流舟，春季朱麟观赏是特色。",
+    lat: 30.54, lng: 120.05, driveMinutes: 120, distanceKm: 140,
+    tags: ["自然风光","亲子游乐"], budgetLevel: 2, rainFriendly: false,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "下诸湖攻略", url: "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%8B%E8%AF%B8%E6%B9%96%E6%94%BB%E7%95%A5" }],
+    coverImage: null,
+  },
+  {
+    name: "海盐浇浦",
+    region: "浙江·嘉兴",
+    description: "杭州湾跨海大桥南翅，滨海栈道与日出，可搭配南北湖联游。",
+    lat: 30.32, lng: 121.05, driveMinutes: 110, distanceKm: 115,
+    tags: ["自然风光","美食"], budgetLevel: 1, rainFriendly: false,
+    bestMonths: [4,5,6,9,10,11],
+    xhsLinks: [{ title: "海盐自驾", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%B5%B7%E7%9B%90%E8%87%AA%E9%A9%BE" }, { title: "浇浦海边", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%B7%89%E6%B5%A6%E6%B5%B7%E8%BE%B9" }],
+    coverImage: null,
+  },
+  {
+    name: "无锡惠山古镇",
+    region: "江苏·无锡",
+    description: "祠堂群与惠山泥人，二泉映月发源地，适合半日文化漫步。",
+    lat: 31.59, lng: 120.27, driveMinutes: 120, distanceKm: 130,
+    tags: ["古镇漫步","人文历史","美食"], budgetLevel: 1, rainFriendly: true,
+    bestMonths: [3,4,5,9,10,11],
+    xhsLinks: [{ title: "惠山古镇", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%83%A0%E5%B1%B1%E5%8F%A4%E9%95%87" }, { title: "无锡美食", url: "https://www.xiaohongshu.com/search_result?keyword=%E6%97%A0%E9%94%A1%E7%BE%8E%E9%A3%9F" }],
+    coverImage: null,
+  }];
+
+export function contentToRow(item: DestinationContent, timestamps?: { createdAt: string; updatedAt: string }): Omit<NewDestination, "id"> {
+  const now = new Date().toISOString();
+  return {
+    name: item.name,
+    region: item.region,
+    description: item.description,
+    lat: item.lat,
+    lng: item.lng,
+    driveMinutes: item.driveMinutes,
+    distanceKm: item.distanceKm,
+    tags: JSON.stringify(item.tags),
+    budgetLevel: item.budgetLevel,
+    rainFriendly: item.rainFriendly ? 1 : 0,
+    bestMonths: JSON.stringify(item.bestMonths),
+    xhsLinks: JSON.stringify(item.xhsLinks),
+    coverImage: item.coverImage,
+    createdAt: timestamps?.createdAt ?? now,
+    updatedAt: timestamps?.updatedAt ?? now,
+  };
+}
