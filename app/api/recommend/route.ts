@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { destinations, recommendationLogs } from "@/lib/db/schema";
 import { resolveOriginFromRequest } from "@/lib/geolocation/resolve-origin";

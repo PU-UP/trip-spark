@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import AMapLoader from "@amap/amap-jsapi-loader";
-import { DEFAULT_ORIGIN, originSourceHint, type TripOrigin } from "@/lib/geolocation/types";
+import { originSourceHint, type TripOrigin } from "@/lib/geolocation/types";
 import { parsePolyline } from "@/lib/providers/amap/polyline";
 
 type Props = {

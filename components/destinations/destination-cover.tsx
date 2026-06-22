@@ -67,27 +67,22 @@ export function DestinationCover({
 }: Props) {
   const storedUrl =
     coverImage && !isPlaceholderCover(coverImage) ? coverImage : null;
-  const [resolvedUrl, setResolvedUrl] = useState<string | null>(storedUrl);
+  const key = cacheKey(name, region);
+  const [fetchedCover, setFetchedCover] = useState<{ key: string; url: string | null } | null>(null);
+  const resolvedUrl = storedUrl ?? (fetchedCover?.key === key ? fetchedCover.url : null);
 
   useEffect(() => {
-    setResolvedUrl(storedUrl);
     if (storedUrl || !fetchCover) return;
-
-    const key = cacheKey(name, region);
-    if (sessionCache.has(key)) {
-      setResolvedUrl(sessionCache.get(key) ?? null);
-      return;
-    }
 
     let cancelled = false;
     fetchCoverUrl(name, region).then((url) => {
-      if (!cancelled) setResolvedUrl(url);
+      if (!cancelled) setFetchedCover({ key, url });
     });
 
     return () => {
       cancelled = true;
     };
-  }, [name, region, storedUrl, fetchCover]);
+  }, [name, region, storedUrl, fetchCover, key]);
 
   if (resolvedUrl) {
     return (

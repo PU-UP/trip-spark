@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { tripOriginSchema, type TripOrigin } from "@/lib/geolocation/types";
+import { tripOriginSchema } from "@/lib/geolocation/types";
 import { getDefaultPreferences } from "./default-preferences";
 import { preferencesSchema, type UserPreferences } from "./types";
 import { normalizeRecommendResponse, SESSION_KEY } from "./session";

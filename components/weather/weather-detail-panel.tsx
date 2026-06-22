@@ -13,16 +13,20 @@ type Props = {
   locationLabel: string;
 };
 
+type DetailState = {
+  key: string;
+  detail: WeatherDayDetail | null;
+  error: string | null;
+};
+
 export function WeatherDetailPanel({ expanded, lat, lng, date, locationLabel }: Props) {
-  const [loading, setLoading] = useState(false);
-  const [detail, setDetail] = useState<WeatherDayDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const requestKey = `${lat}|${lng}|${date}|${locationLabel}`;
+  const [state, setState] = useState<DetailState>({ key: "", detail: null, error: null });
 
   useEffect(() => {
     if (!expanded) return;
 
-    setLoading(true);
-    setError(null);
+    let cancelled = false;
     const params = new URLSearchParams({
       lat: String(lat),
       lng: String(lng),
@@ -35,15 +39,25 @@ export function WeatherDetailPanel({ expanded, lat, lng, date, locationLabel }: 
         if (!res.ok) throw new Error("failed");
         return res.json() as Promise<WeatherDayDetail>;
       })
-      .then(setDetail)
-      .catch(() => {
-        setDetail(null);
-        setError("无法加载目的地天气详情");
+      .then((detail) => {
+        if (!cancelled) setState({ key: requestKey, detail, error: null });
       })
-      .finally(() => setLoading(false));
-  }, [expanded, lat, lng, date, locationLabel]);
+      .catch(() => {
+        if (!cancelled) {
+          setState({ key: requestKey, detail: null, error: "无法加载目的地天气详情" });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [expanded, lat, lng, date, locationLabel, requestKey]);
 
   if (!expanded) return null;
+
+  const loading = state.key !== requestKey;
+  const detail = state.key === requestKey ? state.detail : null;
+  const error = state.key === requestKey ? state.error : null;
 
   return (
     <div className="rounded-lg border border-sky-200 bg-sky-50/50 p-3">

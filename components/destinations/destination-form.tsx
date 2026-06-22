@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,8 +68,10 @@ export function DestinationForm({ initialData }: Props) {
     name: "xhsLinks",
   });
 
-  const selectedTags = form.watch("tags");
-  const selectedMonths = form.watch("bestMonths");
+  const selectedTags = useWatch({ control: form.control, name: "tags" });
+  const selectedMonths = useWatch({ control: form.control, name: "bestMonths" });
+  const budgetLevel = useWatch({ control: form.control, name: "budgetLevel" });
+  const rainFriendly = useWatch({ control: form.control, name: "rainFriendly" });
 
   async function onSubmit(values: DestinationFormValues) {
     setSubmitting(true);
@@ -120,7 +122,7 @@ export function DestinationForm({ initialData }: Props) {
           <div className="space-y-2">
             <Label htmlFor="budgetLevel">预算等级</Label>
             <Select
-              value={String(form.watch("budgetLevel"))}
+              value={String(budgetLevel)}
               onValueChange={(v) => form.setValue("budgetLevel", Number(v))}
             >
               <SelectTrigger>
@@ -209,7 +211,7 @@ export function DestinationForm({ initialData }: Props) {
           </div>
           <label className="flex items-center gap-2 text-sm">
             <Checkbox
-              checked={form.watch("rainFriendly")}
+              checked={rainFriendly}
               onCheckedChange={(checked) => form.setValue("rainFriendly", Boolean(checked))}
             />
             适合雨天游览

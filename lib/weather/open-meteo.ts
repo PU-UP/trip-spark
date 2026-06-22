@@ -56,7 +56,6 @@ export async function fetchDailyForecast(
   lat: number,
   lng: number,
   days = 7,
-  referenceCity?: string,
 ): Promise<DailyWeatherDay[]> {
   try {
     const params = new URLSearchParams({
@@ -92,7 +91,7 @@ export async function fetchTravelWeather(
   date: string,
   referenceCity?: string,
 ): Promise<WeatherForecast> {
-  const forecast = await fetchDailyForecast(lat, lng, 16, referenceCity);
+  const forecast = await fetchDailyForecast(lat, lng, 16);
   const match = forecast.find((d) => d.date === date);
   if (match) return toForecast(match, referenceCity);
 

@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(cached);
   }
 
-  const daysForecast = await fetchDailyForecast(lat, lng, days, label);
+  const daysForecast = await fetchDailyForecast(lat, lng, days);
   const payload: DailyApiResponse = {
     location: { lat, lng, label },
     days: daysForecast,

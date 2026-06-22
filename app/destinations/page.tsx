@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { DestinationCard } from "@/components/destinations/destination-card";
@@ -17,36 +17,48 @@ import type { rowToDestination } from "@/lib/db/schema";
 
 type Destination = ReturnType<typeof rowToDestination>;
 
+async function fetchDestinations(): Promise<Destination[]> {
+  const res = await fetch("/api/destinations");
+  if (!res.ok) throw new Error("Failed to load destinations");
+  return res.json() as Promise<Destination[]>;
+}
+
 export default function DestinationsPage() {
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const loadDestinations = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/destinations");
-      const data = await res.json();
-      setDestinations(data);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadDestinations();
-  }, [loadDestinations]);
+    let cancelled = false;
+
+    fetchDestinations()
+      .then((data) => {
+        if (!cancelled) setDestinations(data);
+      })
+      .catch(() => {
+        if (!cancelled) setDestinations([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function confirmDelete() {
     if (!deleteId) return;
     setDeleting(true);
+    setLoading(true);
     try {
       await fetch(`/api/destinations/${deleteId}`, { method: "DELETE" });
       setDeleteId(null);
-      await loadDestinations();
+      setDestinations(await fetchDestinations());
     } finally {
       setDeleting(false);
+      setLoading(false);
     }
   }
 

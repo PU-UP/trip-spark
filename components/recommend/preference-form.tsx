@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -67,22 +67,38 @@ export function PreferenceForm() {
   }
 
   useEffect(() => {
-    const draft = readInitialDraft();
-    if (draft) {
-      form.reset(draft.preferences);
-      setOrigin(draft.origin);
-      setOriginLoading(false);
-    } else {
-      fetch("/api/geolocation")
-        .then((res) => res.json())
-        .then((data: TripOrigin) => setOrigin(data))
-        .catch(() => setOrigin(DEFAULT_ORIGIN))
-        .finally(() => setOriginLoading(false));
-    }
+    let cancelled = false;
+    let timer: number | undefined;
 
-    // 等 reset 完成后再挂载 Select，避免 Radix Select 无法同步 form.reset 的值
-    const timer = window.setTimeout(() => setDraftHydrated(true), 0);
-    return () => window.clearTimeout(timer);
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const draft = readInitialDraft();
+      if (draft) {
+        form.reset(draft.preferences);
+        setOrigin(draft.origin);
+        setOriginLoading(false);
+      } else {
+        fetch("/api/geolocation")
+          .then((res) => res.json())
+          .then((data: TripOrigin) => {
+            if (!cancelled) setOrigin(data);
+          })
+          .catch(() => {
+            if (!cancelled) setOrigin(DEFAULT_ORIGIN);
+          })
+          .finally(() => {
+            if (!cancelled) setOriginLoading(false);
+          });
+      }
+
+      // 等 reset 完成后再挂载 Select，避免 Radix Select 无法同步 form.reset 的值
+      timer = window.setTimeout(() => setDraftHydrated(true), 0);
+    });
+
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, [form]);
 
   async function handleOriginBlur() {
@@ -161,8 +177,13 @@ export function PreferenceForm() {
     }
   }
 
-  const selectedTags = form.watch("tags");
-  const travelDate = form.watch("travelDate");
+  const watchedPreferences = useWatch({ control: form.control });
+  const selectedTags = useWatch({ control: form.control, name: "tags" });
+  const travelDate = useWatch({ control: form.control, name: "travelDate" });
+  const avoidRainyDestinations = useWatch({
+    control: form.control,
+    name: "avoidRainyDestinations",
+  });
   const { days: shanghaiDays, loading: shanghaiWeatherLoading, error: shanghaiWeatherError } =
     useShanghaiSevenDayForecast();
   const selectedDayForecast = findDayForecast(shanghaiDays, travelDate);
@@ -170,14 +191,11 @@ export function PreferenceForm() {
   useEffect(() => {
     if (!draftHydrated) return;
 
-    const subscription = form.watch(() => {
-      const parsed = preferencesSchema.safeParse(form.getValues());
-      if (parsed.success) {
-        savePreferenceDraft({ preferences: parsed.data, origin });
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form, origin, draftHydrated]);
+    const parsed = preferencesSchema.safeParse(watchedPreferences);
+    if (parsed.success) {
+      savePreferenceDraft({ preferences: parsed.data, origin });
+    }
+  }, [watchedPreferences, origin, draftHydrated]);
 
   async function onSubmit(values: UserPreferences) {
     setSubmitting(true);
@@ -417,7 +435,7 @@ export function PreferenceForm() {
 
           <label className="flex items-center gap-2 text-sm">
             <Checkbox
-              checked={form.watch("avoidRainyDestinations")}
+              checked={avoidRainyDestinations}
               onCheckedChange={(checked) => form.setValue("avoidRainyDestinations", Boolean(checked))}
             />
             避开不太适合雨天的户外目的地

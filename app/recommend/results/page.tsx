@@ -13,15 +13,24 @@ export default function RecommendResultsPage() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (raw) {
-      try {
-        setData(normalizeRecommendResponse(JSON.parse(raw)));
-      } catch {
-        setData(null);
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (raw) {
+        try {
+          setData(normalizeRecommendResponse(JSON.parse(raw)));
+        } catch {
+          setData(null);
+        }
       }
-    }
-    setLoaded(true);
+      setLoaded(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (!loaded) {

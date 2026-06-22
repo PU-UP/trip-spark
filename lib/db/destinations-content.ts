@@ -23,14 +23,6 @@ export type DestinationContent = {
   coverImage: string | null;
 };
 
-function xhs(keyword: string, title?: string, summary?: string): XhsLink {
-  return {
-    title: title ?? keyword,
-    url: `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(keyword)}`,
-    summary,
-  };
-}
-
 export const DESTINATION_CONTENT: DestinationContent[] = [
   {
     name: "朱家角古镇",

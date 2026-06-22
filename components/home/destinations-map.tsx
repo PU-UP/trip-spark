@@ -31,6 +31,7 @@ export function DestinationsMap({ destinations, selectedId, onSelect }: Props) {
   const mapRef = useRef<unknown>(null);
   const markerByIdRef = useRef<Map<number, { setContent: (html: string) => void }>>(new Map());
   const onSelectRef = useRef(onSelect);
+  const selectedIdRef = useRef(selectedId);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -41,6 +42,10 @@ export function DestinationsMap({ destinations, selectedId, onSelect }: Props) {
   }, [onSelect]);
 
   useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+
+  useEffect(() => {
     if (!mapKey || !containerRef.current) {
       setError("未配置地图 Key（NEXT_PUBLIC_AMAP_WEB_KEY）");
       setLoading(false);
@@ -48,7 +53,8 @@ export function DestinationsMap({ destinations, selectedId, onSelect }: Props) {
     }
 
     let cancelled = false;
-    markerByIdRef.current.clear();
+    const markers = new Map<number, { setContent: (html: string) => void }>();
+    markerByIdRef.current = markers;
 
     AMapLoader.load({
       key: mapKey,
@@ -76,10 +82,10 @@ export function DestinationsMap({ destinations, selectedId, onSelect }: Props) {
           const marker = new AMap.Marker({
             position: [dest.lng, dest.lat],
             content: markerHtml(dest.name, "#0d9488", false),
-            zIndex: selectedId === dest.id ? 200 : 100,
+            zIndex: selectedIdRef.current === dest.id ? 200 : 100,
           });
           marker.on("click", () => onSelectRef.current(dest.id));
-          markerByIdRef.current.set(dest.id, marker);
+          markers.set(dest.id, marker);
           return marker;
         });
 
@@ -98,7 +104,7 @@ export function DestinationsMap({ destinations, selectedId, onSelect }: Props) {
 
     return () => {
       cancelled = true;
-      markerByIdRef.current.clear();
+      markers.clear();
       if (mapRef.current && typeof (mapRef.current as { destroy?: () => void }).destroy === "function") {
         (mapRef.current as { destroy: () => void }).destroy();
       }

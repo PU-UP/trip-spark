@@ -16,24 +16,38 @@ export function useShanghaiSevenDayForecast() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const cached = getCachedShanghaiDaily();
-    if (cached?.days?.length) {
-      setDays(cached.days);
-      setLoading(false);
-      return;
-    }
+    let cancelled = false;
 
-    fetch("/api/weather/daily?days=7")
-      .then((res) => {
-        if (!res.ok) throw new Error("failed");
-        return res.json() as Promise<DailyResponse>;
-      })
-      .then((data) => {
-        setDays(data.days);
-        setCachedShanghaiDaily({ cachedAt: Date.now(), location: data.location, days: data.days });
-      })
-      .catch(() => setError("上海 7 日预报加载失败"))
-      .finally(() => setLoading(false));
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const cached = getCachedShanghaiDaily();
+      if (cached?.days?.length) {
+        setDays(cached.days);
+        setLoading(false);
+        return;
+      }
+
+      fetch("/api/weather/daily?days=7")
+        .then((res) => {
+          if (!res.ok) throw new Error("failed");
+          return res.json() as Promise<DailyResponse>;
+        })
+        .then((data) => {
+          if (cancelled) return;
+          setDays(data.days);
+          setCachedShanghaiDaily({ cachedAt: Date.now(), location: data.location, days: data.days });
+        })
+        .catch(() => {
+          if (!cancelled) setError("上海 7 日预报加载失败");
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return { loading, days, error };

@@ -35,10 +35,13 @@ export function normalizeRecommendResponse(raw: unknown): RecommendResponse | nu
 
   return {
     preferences: data.preferences,
-    results: resultsWithLegacyWeather.map(({ weather: _w, ...rest }) => ({
-      ...rest,
-      playGuide: rest.playGuide ?? null,
-    })),
+    results: resultsWithLegacyWeather.map(({ weather: legacyWeather, ...rest }) => {
+      void legacyWeather;
+      return {
+        ...rest,
+        playGuide: rest.playGuide ?? null,
+      };
+    }),
     origin: data.origin ?? DEFAULT_ORIGIN,
     travelWeather,
   };
